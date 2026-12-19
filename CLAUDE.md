@@ -70,9 +70,12 @@ Done (Phase 1 complete):
   Results in `outputs/cnn/`; weights on Kaggle notebook `birdsong-cnn`
   (Quick Save) and local `outputs/cnn/best.pth` (gitignored).
 
-Not started:
-- Ablations: longer run, then augmentation one at a time
-- Focal→soundscape work (Phase 3), explainability, deployment demo
+- `src/predict.py`, `app.py`, `models/birdcnn.pth` — working demo.
+
+**Scope since 2026-12-19:** the course is over and this is now a portfolio
+project. Remaining EDA, ablations and Phase 3 are dropped; ignore the phase plan
+and dataset requirements below unless the student revives them. Remaining:
+try the demo on real recordings, then host it publicly.
 
 ## Where things live
 

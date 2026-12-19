@@ -351,6 +351,23 @@ local, and no amount of restarting would have helped.
 
 ---
 
+## 2026-12-19 — New scope, and a working demo
+
+**Scope.** The course is over; the goal is now a finished, usable project. The
+remaining EDA stages, the soundscape phase and the ablations are dropped.
+
+**Demo.** `src/predict.py` (command line) and `app.py` (Gradio). Inference calls
+the same `process_file()` as the training cache, including its 8-bit rounding.
+Weights copied to `models/birdcnn.pth` and committed (1.6 MB).
+
+**Tested** with synthetic audio only, directly and over HTTP: stereo 44.1 kHz,
+and a clip shorter than one window. Not yet tried on a real recording.
+
+**Observed.** A synthetic tone scored 54% for Song Thrush. The model has no
+"unknown" output, so the app says so instead of implying low scores catch it.
+
+---
+
 ## 2026-12-19 — Fixes before running EDA stages 2-4
 
 - `src/eda.py` labelled mel bands with a linear Hz axis, so bin 100 read as

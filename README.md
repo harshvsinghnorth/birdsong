@@ -8,6 +8,18 @@ log and the figures below are all in this repository.
 
 ---
 
+## Try it
+
+```bash
+pip install -r requirements.txt
+python app.py                          # web demo at http://localhost:7860
+python -m src.predict recording.mp3    # or from the command line
+```
+
+The trained weights (1.6 MB) are included, so no training or download is needed.
+
+---
+
 ## Results
 
 30 species · 4,500 Xeno-canto recordings · 675 held-out test recordings ·
@@ -31,8 +43,8 @@ Raw numbers including per-class recall: [`outputs/rf/results_rf.json`](outputs/r
 Loss and recording-level validation macro-F1 over 30 epochs. The jumpy phase up
 to epoch 17 is the high-learning-rate regime; cosine decay smooths it after
 that. The widening gap between the two loss curves is the onset of overfitting,
-and is what motivates the augmentation experiments in Phase 3. Best epoch was
-the last, so a longer run is the next experiment.
+and is what augmentation would address. Best epoch was
+the last, so a longer run might improve it slightly.
 
 ### Confusion
 
@@ -85,7 +97,7 @@ weak-label problem, measured rather than asserted.
 recordists (83%) also appear in training, and contribution is highly
 concentrated — the top 10 of 552 recordists supply 31.7% of the dataset. A model
 could therefore score partly by recognising recording equipment. A
-recordist-grouped split is planned as an explicit control. See
+recordist-grouped split would be the control for this; it has not been run. See
 [`outputs/eda/`](outputs/eda/).
 
 ---
@@ -137,7 +149,10 @@ src/model.py         BirdCNN
 src/train.py         training loop
 src/evaluate.py      shared scoring used by EVERY model
 src/baseline_rf.py   Random Forest on MFCCs
-src/eda.py           exploratory analysis
+src/eda.py           recordist analysis
+src/predict.py       identify the species in one file
+app.py               web demo
+models/birdcnn.pth   trained weights
 
 notebooks/kaggle_download.py   audio acquisition, run on Kaggle
 data/splits.csv                the frozen split (committed)
@@ -188,23 +203,17 @@ sanity_check(paths, "outputs/sanity.png")
 
 ---
 
-## Status
+## Limitations
 
-**Phases 1 and 2 complete** — data pipeline, baseline, CNN, per-class analysis.
+- **Clean recordings only.** Training and test audio are both mostly close-range
+  Xeno-canto recordings. Distant, noisy or overlapping birds have not been
+  tested, and accuracy there is likely to be much lower.
+- **30 species, no "unknown" option.** Any other sound is matched to one of the
+  30. In testing, a synthetic tone scored above 50% for a species.
+- **Shared recordists.** 83% of test recordists also appear in training, so part
+  of the accuracy could come from recognising equipment. Not yet controlled for.
 
-In progress:
-
-- Longer training run and augmentation ablations (SpecAugment-style masking,
-  mixup, background-noise mixing), each measured separately
-- **Phase 3, the actual research question:** the focal-to-soundscape gap. The
-  model is trained on clean, close-range recordings; real field soundscapes are
-  distant, overlapping and noisy, and performance is expected to drop sharply.
-  Measuring that drop and then reducing it is the project's contribution — a
-  single accuracy number on clean data is not.
-- Grad-CAM explainability, then a deployment demo
-
-[`docs/LOG.md`](docs/LOG.md) records every step with its reasoning, the dead
-ends, and the numbers with the commit that produced them.
+[`docs/LOG.md`](docs/LOG.md) records each step, including the dead ends.
 
 ---
 
