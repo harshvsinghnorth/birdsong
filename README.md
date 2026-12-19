@@ -49,8 +49,10 @@ Floor rose from 0.32 (Random Forest) to 0.70 (CNN). Six species reach 1.00 on
 test — Robin, Blue Tit, Treecreeper, Chiffchaff, Wren, Tawny Owl — all with one
 distinctive, stereotyped vocalisation.
 
-The hardest species are the same under **both** models, which indicates the
-difficulty is a property of the birds rather than of the architecture:
+The Random Forest's three hardest species (Great Tit, House Sparrow, Starling)
+all stay in the CNN's bottom eight, which suggests part of the difficulty lies
+in the birds rather than the model. The explanations below are hypotheses, not
+yet tested:
 
 | Species | CNN test recall | Why it is hard |
 |---|---|---|
@@ -75,7 +77,7 @@ split looks like.
 
 **Score per recording, not per window.** Training runs on 5-second windows, but
 the unit anyone cares about is the recording. Window probabilities are averaged
-per recording before any metric is computed. This is worth about 8 points
+per recording before any metric is computed. This is worth about 6 points
 (0.827 → 0.883), because windows containing no call get outvoted — the
 weak-label problem, measured rather than asserted.
 
@@ -107,7 +109,7 @@ soundscape data can be introduced later without changing the model, the loss or
 the metrics.
 
 **Why 32 kHz:** bird calls carry real energy above 8 kHz. The Goldcrest in this
-species set sits at roughly 7–8 kHz, which 16 kHz audio cannot represent.
+species set sits at roughly 7–8 kHz, right at the 8 kHz limit of 16 kHz audio.
 
 **Why per-example normalisation:** recordings come from 552 different people
 with different equipment. Normalising each example rather than the dataset stops

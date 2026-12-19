@@ -351,6 +351,18 @@ local, and no amount of restarting would have helped.
 
 ---
 
+## 2026-12-19 — Fixes before running EDA stages 2-4
+
+- `src/eda.py` labelled mel bands with a linear Hz axis, so bin 100 read as
+  12.6 kHz instead of ~7.1 kHz. Now uses `librosa.mel_frequencies`. Caught
+  before the stage was ever run, so no reported number is affected.
+- README corrections: recording-level averaging is worth ~6 points for the CNN
+  (0.827 -> 0.883); ~8 is the Random Forest's figure. Also, the two models do
+  not share one list of hardest species: the RF's bottom three stay in the
+  CNN's bottom eight, but the CNN's worst is Skylark.
+
+---
+
 ## 2026-09-15 — This log started
 
 Backfilled from git history and session notes. From here on, every step gets

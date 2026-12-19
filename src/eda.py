@@ -26,9 +26,9 @@ be read:
 
 Usage (Kaggle, where the audio and cache live):
 
-    python -m src.eda --splits data/splits.csv \\
-        --raw  /kaggle/input/notebooks/<user>/birdoo/data/raw \\
-        --cache /kaggle/input/notebooks/<user>/birdsong-cache/cache \\
+    python -m src.eda --splits data/splits.csv \
+        --raw  /kaggle/input/notebooks/<user>/birdoo/data/raw \
+        --cache /kaggle/input/notebooks/<user>/birdsong-cache/cache \
         --out  /kaggle/working/eda
 
 Each stage is skipped with a warning if its input is missing, so the recordist
@@ -403,9 +403,11 @@ def analyse_frequency(cache_dir, out_dir, stats):
             pairs.append((float(sim[i, j]), species[i], species[j]))
     pairs.sort(reverse=True)
 
-    # Mel bins are not linear in Hz, but a linear label is close enough to read
-    # the figure; the exact edges are FMIN..FMAX in config.
-    mel_hz = np.linspace(FMIN, FMAX, N_MELS)
+    # Centre frequency of each mel band. Mel spacing is NOT linear in Hz: a
+    # linear axis would label bin 100 as 12.6 kHz when it is really ~7.1 kHz.
+    # The +2 / [1:-1] drops the two outer edges, which are not band centres.
+    import librosa
+    mel_hz = librosa.mel_frequencies(n_mels=N_MELS + 2, fmin=FMIN, fmax=FMAX)[1:-1]
     peak_hz = {s: int(mel_hz[int(np.argmax(profiles[k]))]) for k, s in enumerate(species)}
 
     stats["frequency"] = {
@@ -425,7 +427,7 @@ def analyse_frequency(cache_dir, out_dir, stats):
     ax[0].set_yticklabels([species[i] for i in order], fontsize=7)
     xt = np.linspace(0, N_MELS - 1, 6).astype(int)
     ax[0].set_xticks(xt)
-    ax[0].set_xticklabels([f"{mel_hz[t]/1000:.0f}k" for t in xt])
+    ax[0].set_xticklabels([f"{mel_hz[t]/1000:.1f}k" for t in xt])
     ax[0].set_xlabel("approximate frequency (Hz)")
     ax[0].set_title("Mean mel profile per species\n(sorted by peak frequency)")
     fig.colorbar(im, ax=ax[0], fraction=0.035)
