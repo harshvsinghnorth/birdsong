@@ -351,6 +351,15 @@ local, and no amount of restarting would have helped.
 
 ---
 
+## 2026-12-21 — Hosting on Hugging Face Spaces
+
+Free accounts could not use the CPU tier (it asked for a PRO subscription), only
+ZeroGPU, which stops any app without a `@spaces.GPU` function. So `app.py` runs
+the model inside one when hosted, and on the CPU everywhere else. The hosted
+copy pins torch 2.12.1, a version ZeroGPU lists as supported.
+
+---
+
 ## 2026-12-21 — First real clips, and a flaw in window selection
 
 Three new Xeno-canto clips through the demo:

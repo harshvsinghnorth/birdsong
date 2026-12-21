@@ -1,19 +1,42 @@
 """Web demo:  python app.py  ->  http://localhost:7860"""
 
+try:
+    import spaces                # exists only on Hugging Face; import before torch
+    gpu = spaces.GPU(duration=10)
+except ModuleNotFoundError:
+    def gpu(fn):                 # on a laptop: run the function unchanged
+        return fn
+
 import gradio as gr
 import librosa
 import matplotlib
 matplotlib.use("Agg")
 import numpy as np
+import torch
 from matplotlib.figure import Figure
 
 from src.config import FMAX, FMIN, HOP_LENGTH, N_MELS, SAMPLE_RATE
 from src.predict import ENGLISH, load_model, predict
 
 MODEL, SPECIES = load_model()
+DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+MODEL.to(DEVICE)
 # The model was trained and tested on clips of 3-60 s. On longer ones the
 # "loudest 5 windows" rule is more likely to pick noise over the bird.
 MAX_SECONDS = 60
+
+
+# Free Hugging Face hosting (ZeroGPU) lends a GPU only while this runs. Audio
+# loading stays outside it, so visitors do not spend their daily GPU quota on it.
+@gpu
+def run_model(x):
+    with torch.no_grad():
+        return MODEL(torch.from_numpy(x).to(DEVICE)).cpu().numpy()
+
+
+def logits(x):
+    """What predict() calls as its model: tensor in, tensor out."""
+    return torch.from_numpy(run_model(x.numpy()))
 
 
 def spectrogram_figure(spec, title):
@@ -41,7 +64,7 @@ def identify(path):
     if duration > MAX_SECONDS + 1:    # +1: "60 s" files often run slightly over
         raise gr.Error(f"Please trim to under {MAX_SECONDS} seconds, around the bird call "
                        "(use the scissors button).")
-    ranked, spec = predict(path, MODEL, SPECIES)
+    ranked, spec = predict(path, logits, SPECIES)
     labels = {f"{ENGLISH[s]} ({s})": p for s, p in ranked}
     return labels, spectrogram_figure(spec, f"Clearest 5 s for {ENGLISH[ranked[0][0]]}")
 
