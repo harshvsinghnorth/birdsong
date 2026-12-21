@@ -351,6 +351,22 @@ local, and no amount of restarting would have helped.
 
 ---
 
+## 2026-12-21 — First real clips, and a flaw in window selection
+
+Three new Xeno-canto clips through the demo:
+- Tawny Owl (XC1196000): correct, 0.89.
+- Robin Accentor (XC1174812): not one of the 30 species (picked by mistake for
+  Robin). Top score only 0.07.
+- Goldcrest (XC1202909): **wrong**, Tree Pipit 0.11. The model scored one window
+  0.94 for Goldcrest, but the "loudest 5" rule had kept windows 0-4 (background
+  noise) and discarded it.
+
+So the energy rule can throw away the bird on long, noisy clips. Wrote
+`src/compare_pooling.py` to compare it with rules that score every window.
+The rule is to be chosen on val, not on this one clip. Result pending.
+
+---
+
 ## 2026-12-19 — New scope, and a working demo
 
 **Scope.** The course is over; the goal is now a finished, usable project. The
