@@ -11,7 +11,9 @@ from src.config import FMAX, FMIN, HOP_LENGTH, N_MELS, SAMPLE_RATE
 from src.predict import ENGLISH, load_model, predict
 
 MODEL, SPECIES = load_model()
-MAX_SECONDS = 120    # keeps one long upload from tying up a free server
+# The model was trained and tested on clips of 3-60 s. On longer ones the
+# "loudest 5 windows" rule is more likely to pick noise over the bird.
+MAX_SECONDS = 60
 
 
 def spectrogram_figure(spec, title):
@@ -36,8 +38,9 @@ def identify(path):
         duration = librosa.get_duration(path=path)
     except Exception:
         raise gr.Error("Could not read that file. Try an mp3 or wav.")
-    if duration > MAX_SECONDS:
-        raise gr.Error(f"Please use a clip shorter than {MAX_SECONDS} seconds.")
+    if duration > MAX_SECONDS + 1:    # +1: "60 s" files often run slightly over
+        raise gr.Error(f"Please trim to under {MAX_SECONDS} seconds, around the bird call "
+                       "(use the scissors button).")
     ranked, spec = predict(path, MODEL, SPECIES)
     labels = {f"{ENGLISH[s]} ({s})": p for s, p in ranked}
     return labels, spectrogram_figure(spec, f"Clearest 5 s for {ENGLISH[ranked[0][0]]}")

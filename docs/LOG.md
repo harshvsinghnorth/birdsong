@@ -363,7 +363,22 @@ Three new Xeno-canto clips through the demo:
 
 So the energy rule can throw away the bird on long, noisy clips. Wrote
 `src/compare_pooling.py` to compare it with rules that score every window.
-The rule is to be chosen on val, not on this one clip. Result pending.
+The rule is to be chosen on val, not on this one clip.
+
+**Result (Kaggle, no retraining): the current rule won, so nothing changed.**
+
+| Rule | Val acc | Val macro-F1 |
+|---|---|---|
+| **loudest 5 (current)** | **0.867** | **0.866** |
+| mean of all | 0.853 | 0.852 |
+| best 1 / 2 / 3 / 5 per species | 0.837-0.849 | 0.833-0.847 |
+
+The Goldcrest fix would have made the app slightly worse overall. Margins are
+small (0.867 vs 0.853 is about 9 recordings). Test through the app's own
+preprocessing is 0.883 / 0.882, matching the original result from the cache.
+
+The Goldcrest clip was 101 s, longer than anything in the dataset (3-60 s), so
+the app now asks for clips of up to 60 s.
 
 ---
 

@@ -151,6 +151,7 @@ src/evaluate.py      shared scoring used by EVERY model
 src/baseline_rf.py   Random Forest on MFCCs
 src/eda.py           recordist analysis
 src/predict.py       identify the species in one file
+src/compare_pooling.py  window-selection comparison
 app.py               web demo
 models/birdcnn.pth   trained weights
 
@@ -200,6 +201,14 @@ architecture.
 from src.preprocess import sanity_check
 sanity_check(paths, "outputs/sanity.png")
 ```
+
+---
+
+## Window selection
+
+Only the 5 loudest windows (1–10 kHz) of a recording are scored. After this
+failed on a noisy Goldcrest clip, five alternatives were compared on the
+validation set (`src/compare_pooling.py`). None beat it: 0.867 against 0.837–0.853.
 
 ---
 
