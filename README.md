@@ -1,5 +1,7 @@
 # Bird Species Classification from Acoustic Recordings
 
+**[Try the live demo](https://huggingface.co/spaces/Harshv2005/birdsong)**: upload a bird recording and get the likely species.
+
 Multi-species bird identification from audio: 30 European species, log-mel
 spectrograms, a convolutional neural network, and an honest evaluation protocol.
 
@@ -8,7 +10,7 @@ log and the figures below are all in this repository.
 
 ---
 
-## Try it
+## Run it yourself
 
 ```bash
 pip install -r requirements.txt

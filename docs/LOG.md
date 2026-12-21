@@ -358,6 +358,12 @@ ZeroGPU, which stops any app without a `@spaces.GPU` function. So `app.py` runs
 the model inside one when hosted, and on the CPU everywhere else. The hosted
 copy pins torch 2.12.1, a version ZeroGPU lists as supported.
 
+**Live:** https://huggingface.co/spaces/Harshv2005/birdsong
+Tested without logging in: the Tawny Owl clip scores 0.891 there, the same as on
+the laptop. The first request took 42 s including connection and upload.
+
+The project is complete at this point.
+
 ---
 
 ## 2026-12-21 — First real clips, and a flaw in window selection
