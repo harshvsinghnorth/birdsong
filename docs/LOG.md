@@ -351,6 +351,32 @@ local, and no amount of restarting would have helped.
 
 ---
 
+## 2026-12-27 — Reopened: improving real-world accuracy
+
+**Why.** The live app still gives wrong answers on clips people upload. The model
+learned from scratch, on 3,150 mostly clean recordings, with no augmentation.
+
+**Plan** (`src/improve.py`, runs on Kaggle; result pending). Three candidates, so
+each idea can be judged separately:
+1. the same small CNN + augmentation
+2. EfficientNet-B0 pretrained on photographs, fine-tuned
+3. the same + augmentation
+
+Augmentation (`src/augment.py`) works in power, not dB: a second bird up to 10 dB
+quieter (both labels), low-frequency-heavy gusty noise, random microphone
+response, and masking. The noise ceiling was cut from -5 to -14 dB after looking
+at examples in which an owl had vanished completely.
+
+**A tougher test** (`src/fresh_test.py`). Up to 15 recordings per species uploaded
+after the training download (id > 1177648), quality A-C instead of A/B. The winner
+is chosen on val only; test and the new recordings are then scored once each for
+the current model and the winner.
+
+The same run picks a "not sure" cut-off on val, for the app to use instead of
+naming a species at 7%.
+
+---
+
 ## 2026-12-21 — Hosting on Hugging Face Spaces
 
 Free accounts could not use the CPU tier (it asked for a PRO subscription), only

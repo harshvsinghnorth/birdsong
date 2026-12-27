@@ -15,7 +15,7 @@ import numpy as np
 import torch
 
 from .config import ROOT, TOP_K_WINDOWS
-from .model import BirdCNN
+from .model import build_model
 from .preprocess import process_file
 
 MODEL_PATH = ROOT / "models" / "birdcnn.pth"
@@ -43,7 +43,7 @@ def load_model(path=MODEL_PATH):
     ckpt = torch.load(path, map_location="cpu", weights_only=True)
     # The species order comes from the checkpoint, never from a list typed
     # here: output neuron i only means something relative to that order.
-    model = BirdCNN(n_classes=len(ckpt["species"]))
+    model = build_model(ckpt.get("arch", "cnn"), len(ckpt["species"]))
     model.load_state_dict(ckpt["model"])
     model.eval()
     return model, ckpt["species"]
