@@ -29,9 +29,12 @@ from .dataset import BirdWindows
 from .evaluate import aggregate_by_recording, recording_labels
 from .fresh_test import download
 from .model import build_model, count_params
-from .predict import MODEL_PATH, load_model
+from .predict import load_model
 from .preprocess import process_file
 from .train import seed_everything
+
+# The first model: a small CNN trained from scratch (src/train.py).
+MODEL_PATH = ROOT / "models" / "birdcnn_v1.pth"
 
 #            name                             architecture     augment epochs  lr
 CANDIDATES = [

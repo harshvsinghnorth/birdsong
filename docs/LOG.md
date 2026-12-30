@@ -19,6 +19,7 @@ Rules for keeping it useful:
 |---|---|---|---|---|---|
 | Random Forest (300 trees) | 20 MFCC mean+std (40-d) | 0.578 | **0.597** | 0.597 | `cea4618` |
 | BirdCNN (no augmentation, 30 ep) | log-mel (128×313) | 0.867 | **0.883** | 0.882 | `4dfa86a` |
+| EfficientNet-B0 pretrained + augmentation | log-mel (128×313) | 0.950 | **0.947** | 0.947 | see 2026-12-30 |
 
 30 species, 675 test recordings, recording-level scoring throughout. Chance = 0.033.
 
@@ -348,6 +349,38 @@ verdicts, so every Bash and Write call was refused. Fixed by switching the
 session out of auto mode to `acceptEdits`, which approves edits by rule and
 does not call that classifier. Worth knowing: the failure was upstream, not
 local, and no amount of restarting would have helped.
+
+---
+
+## 2026-12-30 — Result: pretrained model wins and goes into the app
+
+Kaggle T4, 41 min.
+
+| Model | Val acc | Test acc | New recordings (430) |
+|---|---|---|---|
+| Small CNN (was in the app) | 0.864 | 0.880 | 0.588 |
+| Small CNN + augmentation | 0.846 | - | - |
+| Pretrained EfficientNet-B0 | 0.944 | - | - |
+| **Pretrained + augmentation** | **0.950** | **0.947** | **0.802** |
+
+- The small CNN fell from 0.88 to 0.59 on new recordings. That is the drop users
+  were noticing, and the original test set could not show it.
+- Pretraining did most of the work. Augmentation hurt the small CNN and added
+  only 0.006 on val to the pretrained one (about 4 recordings, within noise). Its
+  effect on new recordings was not measured separately.
+- 0.880 here against 0.883 before is the same small CNN, scored in half precision.
+
+**A mistake in the "not sure" cut-off.** It was set to the lowest score at which
+val answers are 95% correct. Val was already 95% correct overall, so it came out at
+0.15 and rejected almost nothing (99.5% of new recordings answered, 80.6% right).
+A Robin Accentor, which is not one of the 30 species, scored 0.49 as Serin.
+The app now uses 0.5, the natural midpoint of a yes/no output. Not tuned, and its
+accuracy on new recordings has not been measured.
+
+**Still wrong, and confidently.** The Goldcrest clip trimmed to 15 s around the call:
+Robin 0.76, Goldcrest 0.13. Plain white noise: Tree Pipit 0.53. The 0.5 cut-off
+catches neither. Training on clips with no bird in them (all answers "no") is the
+obvious next fix for the second.
 
 ---
 

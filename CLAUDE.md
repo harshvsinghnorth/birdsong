@@ -74,8 +74,10 @@ Done (Phase 1 complete):
 
 **Scope since 2026-12-19:** the course is over and this is now a portfolio
 project. Remaining EDA, ablations and Phase 3 are dropped; ignore the phase plan
-and dataset requirements below unless the student revives them. **Complete
-as of 2026-12-22**: the demo is live at https://huggingface.co/spaces/Harshv2005/birdsong.
+and dataset requirements below unless the student revives them. **The app
+model since 2026-12-30** is a fine-tuned EfficientNet-B0 (test 0.947; 0.802 on 430 newer
+recordings), not the small CNN (0.883 / 0.588), kept as `models/birdcnn_v1.pth`.
+The demo is live at https://huggingface.co/spaces/Harshv2005/birdsong.
 The hosted files are in `Downloads/birdsong-space` (a copy of `app.py`, part of
 `src/` and the weights, with its own README and requirements); update both.
 

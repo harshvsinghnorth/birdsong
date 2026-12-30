@@ -30,9 +30,25 @@ The trained weights (1.6 MB) are included, so no training or download is needed.
 | Model | Features | Val acc | **Test acc** | Test macro-F1 |
 |---|---|---|---|---|
 | Random Forest (300 trees) | 20 MFCCs, mean + std (40-d) | 0.578 | **0.597** | 0.597 |
-| **BirdCNN** (4 blocks, 396k params, 30 epochs, no augmentation) | log-mel, 128 × 313 | 0.867 | **0.883** | 0.882 |
+| Small CNN from scratch (4 blocks, 396k params, 30 epochs, no augmentation) | log-mel, 128 × 313 | 0.867 | **0.883** | 0.882 |
+| **EfficientNet-B0**, pretrained on photos, fine-tuned with augmentation (4.0M params) | log-mel, 128 × 313 | 0.950 | **0.947** | 0.947 |
 
-The CNN improves on the classical baseline by **28.6 percentage points** on the
+**On new recordings.** The test set above comes from the same download as the
+training data. A tougher test uses 430 recordings uploaded afterwards, with
+quality A to C instead of only A and B:
+
+| Model | Same-source test (675) | New recordings (430) | Right answer in top 3 (new) |
+|---|---|---|---|
+| Small CNN from scratch | 0.883 | 0.588 | 0.707 |
+| **EfficientNet-B0 + augmentation (the app)** | **0.947** | **0.802** | **0.905** |
+
+Most of the gain came from pretraining: on validation, augmentation alone made
+the small CNN slightly worse (0.846), pretraining alone reached 0.944, and both
+together 0.950. The model was chosen on validation only.
+
+The rest of this section describes the first model, the small CNN.
+
+The small CNN improves on the classical baseline by **28.6 percentage points** on the
 same split, the same cached spectrograms and the same scoring code.
 
 Raw numbers including per-class recall: [`outputs/rf/results_rf.json`](outputs/rf/results_rf.json),
@@ -147,7 +163,10 @@ src/preprocess.py    audio -> windows -> log-mel, plus sanity_check()
 src/split.py         recording-level train/val/test split, frozen to CSV
 src/build_cache.py   one-time spectrogram precompute
 src/dataset.py       BirdWindows: window items, multi-hot labels, rec_id
-src/model.py         BirdCNN
+src/model.py         BirdCNN and the pretrained EfficientNet-B0
+src/augment.py       noise, overlapping birds, microphone differences
+src/improve.py       trains and compares the improved models
+src/fresh_test.py    test on recordings newer than the training data
 src/train.py         training loop
 src/evaluate.py      shared scoring used by EVERY model
 src/baseline_rf.py   Random Forest on MFCCs
@@ -155,7 +174,7 @@ src/eda.py           recordist analysis
 src/predict.py       identify the species in one file
 src/compare_pooling.py  window-selection comparison
 app.py               web demo
-models/birdcnn.pth   trained weights
+models/birdcnn.pth   weights used by the app (birdcnn_v1.pth: first small CNN)
 
 notebooks/kaggle_download.py   audio acquisition, run on Kaggle
 data/splits.csv                the frozen split (committed)
@@ -216,11 +235,10 @@ validation set (`src/compare_pooling.py`). None beat it: 0.867 against 0.837–0
 
 ## Limitations
 
-- **Clean recordings only.** Training and test audio are both mostly close-range
-  Xeno-canto recordings. Distant, noisy or overlapping birds have not been
-  tested, and accuracy there is likely to be much lower.
-- **30 species, no "unknown" option.** Any other sound is matched to one of the
-  30. In testing, a synthetic tone scored above 50% for a species.
+- **Rougher audio is harder.** Accuracy falls from about 95% on clean recordings to
+  about 80% on newer, more varied ones. Long field soundscapes are untested.
+- **30 species only.** Any other bird is matched to one of the 30. The app says "not
+  sure" when no species scores 50%, but it can still be confidently wrong.
 - **Shared recordists.** 83% of test recordists also appear in training, so part
   of the accuracy could come from recognising equipment. Not yet controlled for.
 

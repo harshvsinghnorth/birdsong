@@ -24,6 +24,9 @@ MODEL.to(DEVICE)
 # The model was trained and tested on clips of 3-60 s. On longer ones the
 # "loudest 5 windows" rule is more likely to pick noise over the bird.
 MAX_SECONDS = 60
+# Each score answers a yes/no question: "is this species in the clip?" Below
+# one half the model leans towards no, so the app should not claim an answer.
+SURE = 0.5
 
 
 # Free Hugging Face hosting (ZeroGPU) lends a GPU only while this runs. Audio
@@ -65,21 +68,28 @@ def identify(path):
         raise gr.Error(f"Please trim to under {MAX_SECONDS} seconds, around the bird call "
                        "(use the scissors button).")
     ranked, spec = predict(path, logits, SPECIES)
+    name, score = ENGLISH[ranked[0][0]], ranked[0][1]
+    if score >= SURE:
+        answer = f"# {name}"
+    else:
+        answer = (f"# Not sure\nClosest match: {name} ({score:.0%}). Try a clearer clip, "
+                  "trimmed around the call. It may also be a species the model does not know.")
     labels = {f"{ENGLISH[s]} ({s})": p for s, p in ranked}
-    return labels, spectrogram_figure(spec, f"Clearest 5 s for {ENGLISH[ranked[0][0]]}")
+    return answer, labels, spectrogram_figure(spec, f"Clearest 5 s for {name}")
 
 
 demo = gr.Interface(
     fn=identify,
     inputs=gr.Audio(type="filepath", label="Bird recording"),
-    outputs=[gr.Label(num_top_classes=5, label="Species scores"),
+    outputs=[gr.Markdown(),
+             gr.Label(num_top_classes=5, show_heading=False, label="Species scores"),
              gr.Plot(label="What the model saw")],
     title="Bird Species Classifier",
     description="A CNN trained on 4,500 Xeno-canto recordings of 30 European species.",
     article=("It only knows these 30 species, so any other bird will be matched to the "
-             "nearest one, and even a non-bird sound can score above 50%. "
-             "It was trained on close, clean recordings and has not been tested on "
-             "distant or noisy ones.\n\n**Species:** "
+             "nearest one, sometimes confidently. It is right about 95% of the time on "
+             "clear recordings like its training data, and about 80% on newer, rougher "
+             "ones.\n\n**Species:** "
              + ", ".join(sorted(ENGLISH[s] for s in SPECIES))),
     flagging_mode="never",
 )
